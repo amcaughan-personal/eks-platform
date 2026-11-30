@@ -1,6 +1,7 @@
 # Everything Argo CD runs on the local kind cluster (scripts/local-cluster.sh): the shared
 # add-ons, minus anything that needs AWS (Karpenter's nodes).
 resources:
+  - ../../addons/cloudnative-pg
   - ../../addons/metrics-server
   - ../../addons/tenants
 

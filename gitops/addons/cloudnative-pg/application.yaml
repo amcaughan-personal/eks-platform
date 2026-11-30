@@ -1,0 +1,27 @@
+# The CloudNativePG operator: Postgres clusters as Kubernetes resources (a `Cluster` in a
+# namespace becomes a running database with its credentials in a Secret). Tenants with Airflow
+# get one for Airflow's metadata.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudnative-pg
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    targetRevision: 0.29.2
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cnpg-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Its CRDs are too large for client-side apply's last-applied annotation.
+      - ServerSideApply=true

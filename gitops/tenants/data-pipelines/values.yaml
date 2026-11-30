@@ -1,0 +1,10 @@
+# The data team: pipelines from the data-simulator API into S3 and Athena, on its own Airflow.
+# https://github.com/amcaughan-personal/data-pipelines
+repo: https://github.com/amcaughan-personal/data-pipelines.git
+
+# Pipeline tasks run as `tasks`: the lake, the Glue catalog and Athena (data-pipelines' infra).
+podRoles:
+  tasks: data-pipelines-pod-tasks
+
+airflow:
+  enabled: true

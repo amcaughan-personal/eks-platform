@@ -1,5 +1,6 @@
 # Everything Argo CD runs on the main cluster.
 resources:
+  - ../../addons/cloudnative-pg
   - ../../addons/metrics-server
   - ../../addons/tenants
   - karpenter/application.yaml
