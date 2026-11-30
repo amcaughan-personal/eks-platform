@@ -21,3 +21,4 @@ defaults:
 # Service accounts whose pods get an IAM role through EKS Pod Identity: name -> role.
 # Each role must be named <tenant>-pod-<name> (the clusters/<name>/tenants stack checks).
 podRoles: {}
+
