@@ -1,0 +1,74 @@
+name: cluster-up
+
+# Brings the main cluster up: its Terraform stacks (control plane, system nodes, Karpenter,
+# Argo CD), then Argo CD installs the rest from gitops/. Runs in the cluster-up environment,
+# so each run waits for approval: a running cluster costs money until cluster-down takes it
+# down (it does every night, unless the cluster-down environment's KEEP_CLUSTER_UP is true).
+#
+# AWS access is the cluster-lifecycle role (personal-infra), which trusts only this file's
+# jobs in the cluster-up environment. Terraform's output stays on the runner (this repo is
+# public); the log shows each stack's summary.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # to sign in to AWS as the cluster-lifecycle role
+
+concurrency:
+  group: cluster-lifecycle
+  cancel-in-progress: false
+
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    environment: cluster-up
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Terraform, Terragrunt and kubectl (versions from .tool-versions)
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: terraform terragrunt kubectl
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.LIFECYCLE_ROLE_ARN }}
+          aws-region: us-east-2
+          role-session-name: gha-cluster-up-${{ github.run_id }}-${{ github.run_attempt }}
+          mask-aws-account-id: true
+
+      # One step per stack, in dependency order, so the run shows which one it's on.
+      - name: EKS (control plane, system nodes, add-ons)
+        run: scripts/apply-stack.sh clusters/main/eks
+
+      - name: Karpenter
+        run: scripts/apply-stack.sh clusters/main/karpenter
+
+      - name: Tenant access (Pod Identity links)
+        run: scripts/apply-stack.sh clusters/main/tenants
+
+      - name: Argo CD (installs everything else from gitops/)
+        run: scripts/apply-stack.sh clusters/main/bootstrap
+
+      # A green run means a working cluster, not just finished Terraform: wait until every Argo
+      # CD application has synced from gitops/ and is healthy.
+      - name: Wait for Argo CD's applications
+        run: |
+          aws eks update-kubeconfig --name main --region us-east-2 >/dev/null
+          for _ in $(seq 1 60); do
+            apps="$(kubectl -n argocd get applications -o jsonpath='{range .items[*]}{.status.sync.status}/{.status.health.status}{"\n"}{end}')"
+            if [ -n "$apps" ] && ! grep -qv '^Synced/Healthy$' <<< "$apps"; then
+              kubectl -n argocd get applications
+              exit 0
+            fi
+            sleep 10
+          done
+          kubectl -n argocd get applications
+          echo "::error::Argo CD's applications aren't all synced and healthy after 10 minutes"
+          exit 1

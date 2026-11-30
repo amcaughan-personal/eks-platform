@@ -23,7 +23,7 @@ dependency "network" {
     vpc_id         = "vpc-00000000"
     public_subnets = ["subnet-00000000", "subnet-11111111", "subnet-22222222"]
   }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
 
 dependency "iam" {
@@ -33,7 +33,7 @@ dependency "iam" {
     cluster_role_arns = { main = "arn:aws:iam::000000000000:role/mock-cluster" }
     node_role_arns    = { main = "arn:aws:iam::000000000000:role/mock-node" }
   }
-  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan"]
+  mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
 
 # The control-plane log group already exists (shared/logs creates it).
@@ -47,6 +47,10 @@ inputs = {
   name               = local.cluster.name
   kubernetes_version = local.cluster.kubernetes_version
 
+  # At the end of a version's standard support, upgrade rather than move to extended support
+  # (six times the control plane's hourly price).
+  upgrade_policy = { support_type = "STANDARD" }
+
   vpc_id     = dependency.network.outputs.vpc_id
   subnet_ids = dependency.network.outputs.public_subnets
 
@@ -54,8 +58,20 @@ inputs = {
   endpoint_public_access  = true
   endpoint_private_access = true
 
+  # Admin access for the roles in cluster.hcl, whoever created the cluster.
   authentication_mode                      = "API"
-  enable_cluster_creator_admin_permissions = true
+  enable_cluster_creator_admin_permissions = false
+  access_entries = {
+    for role in local.cluster.admins : basename(role) => {
+      principal_arn = "arn:aws:iam::${get_aws_account_id()}:role/${role}"
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = { type = "cluster" }
+        }
+      }
+    }
+  }
 
   # Pods get AWS access through EKS Pod Identity, so no IAM OIDC provider (IRSA).
   enable_irsa = false
@@ -74,12 +90,19 @@ inputs = {
   addons = {
     vpc-cni = {
       before_compute = true
+      # Enforce NetworkPolicies (tenants accept traffic only from their own namespace).
+      configuration_values = jsonencode({ enableNetworkPolicy = "true" })
     }
     eks-pod-identity-agent = {
       before_compute = true
     }
     kube-proxy = {}
     coredns    = {}
+  }
+
+  # How Karpenter finds the security group for the nodes it launches.
+  node_security_group_tags = {
+    "karpenter.sh/discovery" = local.cluster.name
   }
 
   eks_managed_node_groups = {
