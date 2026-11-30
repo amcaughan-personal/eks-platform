@@ -1,0 +1,8 @@
+# Values for rendering this chart in CI (kubernetes-check).
+name: example
+repo: https://github.com/example/example.git
+podRoles:
+  tasks: example-pod-tasks
+aws:
+  accountId: "000000000000"
+  region: us-east-2
