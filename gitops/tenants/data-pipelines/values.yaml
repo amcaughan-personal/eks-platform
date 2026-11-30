@@ -3,3 +3,4 @@ repo: https://github.com/amcaughan-personal/data-pipelines.git
 
 podRoles:
   tasks: data-pipelines-pod-tasks
+  airflow: data-pipelines-pod-airflow
