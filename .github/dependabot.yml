@@ -30,3 +30,9 @@ updates:
       # OS or language version is a deliberate change, not an automatic one.
       - dependency-name: "*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: helm
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
+    directory: /gitops/argocd
+    cooldown:
+      default-days: 7
