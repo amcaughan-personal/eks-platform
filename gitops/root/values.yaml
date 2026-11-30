@@ -3,3 +3,7 @@
 cluster: ""
 # The branch Argo CD follows: main, or a branch being tested.
 revision: main
+# Where the cluster runs, passed on to every tenant (the ConfigMap `aws` in its namespace).
+# The account ID stays out of git: Terraform and local-cluster.sh set it.
+accountId: ""
+region: us-east-2

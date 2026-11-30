@@ -33,6 +33,17 @@ spec:
             - op: replace
               path: /spec/template/spec/source/targetRevision
               value: {{ .Values.revision }}
+        # Tells every tenant where it runs (see gitops/tenant/templates/aws.yaml).
+        - target:
+            kind: ApplicationSet
+            name: tenants
+          patch: |-
+            - op: add
+              path: /spec/template/spec/source/helm/parameters/-
+              value: {name: aws.accountId, value: "{{ .Values.accountId }}"}
+            - op: add
+              path: /spec/template/spec/source/helm/parameters/-
+              value: {name: aws.region, value: "{{ .Values.region }}"}
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
