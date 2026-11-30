@@ -2,6 +2,10 @@
 # gitops/clusters/<cluster>/. Everything else on the cluster comes from there. The same
 # chart and values run on the local kind cluster (scripts/local-cluster.sh).
 
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
+
 resource "helm_release" "argocd" {
   name              = "argocd"
   namespace         = "argocd"
@@ -18,6 +22,8 @@ resource "helm_release" "root" {
   set = [
     { name = "cluster", value = var.cluster_name },
     { name = "revision", value = var.revision },
+    { name = "accountId", value = data.aws_caller_identity.current.account_id },
+    { name = "region", value = data.aws_region.current.region },
   ]
 
   depends_on = [helm_release.argocd]

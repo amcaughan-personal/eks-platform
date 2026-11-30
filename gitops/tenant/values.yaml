@@ -22,3 +22,9 @@ defaults:
 # Each role must be named <tenant>-pod-<name> (the clusters/<name>/tenants stack checks).
 podRoles: {}
 
+
+# Where the cluster runs, set by the platform (gitops/root): written to the ConfigMap `aws` in
+# the tenant's namespace, for pods to read with envFrom.
+aws:
+  accountId: ""
+  region: ""

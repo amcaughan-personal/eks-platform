@@ -1,0 +1,10 @@
+# Where the cluster runs, for the tenant's pods (envFrom: configMapRef: aws): e.g. to build
+# its ECR image URLs or its bucket names, without the account ID in the tenant's repo.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws
+  namespace: {{ .Values.name }}
+data:
+  AWS_ACCOUNT_ID: {{ .Values.aws.accountId | quote }}
+  AWS_REGION: {{ .Values.aws.region | quote }}
