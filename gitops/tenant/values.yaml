@@ -22,11 +22,3 @@ defaults:
 # Each role must be named <tenant>-pod-<name> (the clusters/<name>/tenants stack checks).
 podRoles: {}
 
-# An Airflow of the tenant's own, in its namespace: DAGs from `dagsPath` in the tenant's repo,
-# every task a pod in the namespace (KubernetesExecutor), metadata in a Postgres cluster.
-airflow:
-  enabled: false
-  dagsPath: dags
-  # The Airflow chart's version, and the Airflow version it runs.
-  chartVersion: 1.22.0
-  version: 3.2.2

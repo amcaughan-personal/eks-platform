@@ -9,6 +9,9 @@ argo-cd:
       # The UI is reached through kubectl port-forward, so Argo CD serves plain HTTP inside
       # the cluster.
       server.insecure: true
+      # A sync that hasn't finished after 10 minutes (e.g. waiting for pods that will never
+      # become healthy) is stopped, so the next sync picks up the commit that fixes it.
+      controller.sync.timeout.seconds: "600"
 
   # Single sign-on and notifications aren't used.
   dex:
