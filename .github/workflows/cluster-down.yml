@@ -62,11 +62,10 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Karpenter's chart is in public ECR, which throttles anonymous pulls from GitHub's
-      # runners. Terraform's Helm provider uses Helm's registry sign-in.
+      # Karpenter's chart is in public ECR, which throttles anonymous pulls from GitHub's runners.
       - name: Sign in to public ECR
         if: steps.decide.outputs.run == 'true'
-        run: aws ecr-public get-login-password --region us-east-1 | helm registry login --username AWS --password-stdin public.ecr.aws
+        run: scripts/public-ecr-login.sh
 
       - name: Take the cluster down
         if: steps.decide.outputs.run == 'true'
