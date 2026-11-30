@@ -23,9 +23,12 @@ concurrency:
 
 jobs:
   plan:
-    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@3a3cd85057b27925812420e094c0222885a2aa87 # v2.6.2
+    uses: amcaughan-personal/shared-workflows/.github/workflows/terragrunt-plan.yml@c7101485457dab7c7a84533bb4946c7249db4cff # v2.8.0
     with:
       aws_region: us-east-2
       terragrunt_working_dir: infra/terragrunt
+      # The cluster stacks' Helm charts (Karpenter's) come from public ECR, which throttles
+      # anonymous pulls from GitHub's runners.
+      public_ecr_login: true
     secrets:
       aws_role_arn: ${{ secrets.PLAN_ROLE_ARN }}
