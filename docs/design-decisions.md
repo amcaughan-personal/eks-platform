@@ -14,17 +14,19 @@ Why the platform is built the way it is, and what each choice gives up.
 
 ## A shared cluster instead of MWAA
 
-**Decision:** Airflow runs on a shared EKS cluster that a platform team operates, with the data
-team as its first tenant, rather than on Amazon MWAA.
+**Decision:** Airflow runs on a shared EKS cluster, in the data team's own namespace, rather than
+on Amazon MWAA. The data team deploys and owns its Airflow; the platform provides the cluster,
+the tenant contract and shared capabilities such as Postgres (CloudNativePG).
 
 **Why:** for a single small team starting from nothing, MWAA is the simpler choice. The case
 for self-hosting is a company that already runs a cluster: Airflow becomes one more Helm
 release, on the same nodes, monitoring and GitOps as everything else. Each task runs as its own
 pod (the KubernetesExecutor) with its own image, CPU and memory, and spot nodes appear only
-while tasks need them.
+while tasks need them. The team owns its Airflow because it's the team's tool: its version,
+settings and DAGs change with the team's work, not the platform's.
 
-**Trade-off:** the platform team owns Airflow's upgrades and its database, which MWAA would
-handle.
+**Trade-off:** the data team owns Airflow's upgrades and its database (on the platform's
+Postgres operator), which MWAA would handle.
 
 ## Clusters are replaceable; what they stand on is not
 

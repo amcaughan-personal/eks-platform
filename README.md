@@ -2,8 +2,9 @@
 
 A shared EKS cluster for a small data team, built the way a platform team would run it:
 Terraform creates the cluster, Argo CD installs everything else from git, and Karpenter
-adds and removes nodes as work arrives. The first tenant is Airflow, running the pipelines
-in [data-pipelines](https://github.com/amcaughan-personal/data-pipelines).
+adds and removes nodes as work arrives. The first tenant is
+[data-pipelines](https://github.com/amcaughan-personal/data-pipelines), which runs its own
+Airflow here.
 
 Why it's built this way, and what each choice gives up: [design decisions](docs/design-decisions.md).
 
@@ -117,6 +118,9 @@ its own repo, and personal-infra's `cluster-lifecycle` role may pass exactly tho
 
 A change that breaks the rules is refused whole (Argo CD shows why, and what's running
 stays as it was); pods over the budget aren't created, and running ones keep running.
+
+The full contract (what a tenant gets, including the ConfigMap `aws` and Postgres on request,
+what it brings, and working on kind): [docs/tenants.md](docs/tenants.md).
 
 ## Working on gitops/ locally
 
