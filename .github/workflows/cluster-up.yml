@@ -43,10 +43,9 @@ jobs:
           role-session-name: gha-cluster-up-${{ github.run_id }}-${{ github.run_attempt }}
           mask-aws-account-id: true
 
-      # Karpenter's chart is in public ECR, which throttles anonymous pulls from GitHub's
-      # runners. Terraform's Helm provider uses Helm's registry sign-in.
+      # Karpenter's chart is in public ECR, which throttles anonymous pulls from GitHub's runners.
       - name: Sign in to public ECR
-        run: aws ecr-public get-login-password --region us-east-1 | helm registry login --username AWS --password-stdin public.ecr.aws
+        run: scripts/public-ecr-login.sh
 
       # One step per stack, in dependency order, so the run shows which one it's on.
       - name: EKS (control plane, system nodes, add-ons)
