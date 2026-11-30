@@ -32,7 +32,7 @@ delete_detached_interfaces() {
 }
 
 destroy() {
-  terragrunt run --all --non-interactive --working-dir "$live/clusters/$cluster" -- destroy -auto-approve
+  terragrunt run --all --non-interactive --working-dir "$live/clusters/$cluster" -- destroy -auto-approve -no-color
 }
 
 if aws eks describe-cluster --name "$cluster" >/dev/null 2>&1; then
