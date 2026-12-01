@@ -139,18 +139,22 @@ cd /workspace
 scripts/cluster-down.sh main
 ```
 
-The script:
+The cluster is disposable, so the script never waits on Kubernetes or Argo CD deleting
+things gracefully (any tenant's hooks or finalizers could block that); everything inside the
+cluster goes with it. It cleans up only what was made outside Terraform, by tag, through the AWS
+API:
 
-1. Deletes Argo CD's applications, which removes everything they installed (otherwise Argo CD
-   would put back whatever is deleted next).
-2. Deletes Karpenter's node pools and waits for its nodes to go: Terraform never knew about
-   those instances, so `destroy` alone would leave them running.
-3. Deletes network interfaces the VPC CNI left behind (they keep the node security group in
-   use), then destroys the cluster's stacks. If the destroy stops on one, it cleans up and
-   tries once more.
-4. Checks for anything still tagged as the cluster's (instances, volumes, launch templates,
-   security groups, network interfaces, load balancers, instance profiles), and fails if it
-   finds any.
+1. Stops Argo CD's controllers and Karpenter (if the cluster answers), so nothing is re-synced
+   or launched while things go.
+2. Terminates Karpenter's instances (Terraform never knew about them) and waits for them.
+3. Forgets the in-cluster Helm releases (Argo CD, its root app, Karpenter) in Terraform state:
+   they go with the cluster, and uninstalling them is what can hang.
+4. Destroys the cluster's stacks.
+5. Deletes what's still tagged as the cluster's (volumes, detached network interfaces, launch
+   templates) and checks for anything else (instances, security groups, load balancers),
+   retrying for up to 10 minutes; fails, listing it, if anything remains.
+
+Safe to rerun: a second run finds nothing left to do at each step.
 
 `shared/` costs nothing while idle (no NAT gateway, an empty bucket, empty log groups, an
 idle queue), so it stays up between clusters. To remove it too, after every cluster is

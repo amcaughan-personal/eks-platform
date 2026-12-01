@@ -7,8 +7,8 @@ name: cluster-down
 #
 # AWS access is the cluster-lifecycle role (personal-infra), which trusts only this file's
 # jobs in the cluster-down environment (main only, no approval). The script's output stays on
-# the runner (this repo is public); the log shows its progress lines, and on failure each
-# error with the lines that explain it.
+# the runner (this repo is public); the log shows its steps, and on failure each Terraform
+# error with the lines that explain it plus the output's last lines, whatever stopped it.
 
 on:
   schedule:
@@ -74,9 +74,13 @@ jobs:
           log="$RUNNER_TEMP/down.log"
           status=0
           scripts/cluster-down.sh main > "$log" 2>&1 || status=$?
-          grep -E '^(Removing|Deleting|Destroy stopped|Checking|  LEFT BEHIND|Cluster main is down)|Destroy complete' "$log" \
+          grep -E '^(Step |  )|Destroy complete|^Cluster main is down' "$log" \
             | sed -E 's/[0-9]{12}/************/g'
           if [ "$status" != 0 ]; then
             scripts/terraform-errors.sh "$log" || true
+            # Whatever stopped it (Terraform, kubectl, the AWS CLI): the last lines of output.
+            echo "::group::Last 30 lines of output"
+            sed -E 's/^.*terraform: //; s/[0-9]{12}/************/g' "$log" | tail -30
+            echo "::endgroup::"
           fi
           exit "$status"

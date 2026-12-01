@@ -24,6 +24,9 @@ What a team gets from this platform, and what it brings. A team joins with one f
   permissions boundary (personal-infra). The tenants stack refuses roles not named after the team.
 - **Its images**, in its own registries. Nodes can pull from ECR in the cluster's account.
 - **Containers that fit the budget**: requests and limits set, or the defaults taken.
+- **Nothing durable in the cluster.** Clusters are disposable: taking one down doesn't wait
+  for anything inside it, so a tenant's data either lives outside it (S3, a database the
+  tenant runs elsewhere) or can be lost, like Airflow's run history in Postgres here.
 
 ## Onboarding
 
