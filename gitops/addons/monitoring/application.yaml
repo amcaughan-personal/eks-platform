@@ -1,0 +1,63 @@
+# Monitoring for the platform and its tenants: Prometheus, Alertmanager and Grafana
+# (kube-prometheus-stack), with the cluster's own metrics, dashboards and alerts.
+#
+# Tenants bring their own: Prometheus reads every namespace's ServiceMonitors, PodMonitors and
+# PrometheusRules, and Grafana loads every namespace's ConfigMaps labelled grafana_dashboard=1.
+# Alerts show in Alertmanager and Grafana; none are sent anywhere.
+#
+# Nothing is kept: the cluster is disposable, and dashboards and rules are code. See
+# docs/monitoring.md for opening the UIs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 94.4.0
+    helm:
+      valuesObject:
+        # Short names: monitoring-prometheus, monitoring-grafana, monitoring-alertmanager.
+        fullnameOverride: monitoring
+        prometheus:
+          prometheusSpec:
+            # Every namespace's monitors and rules, not just this release's.
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            ruleSelectorNilUsesHelmValues: false
+            retention: 2d
+            resources:
+              requests: {cpu: 100m, memory: 512Mi}
+              limits: {memory: 1Gi}
+        alertmanager:
+          alertmanagerSpec:
+            resources:
+              requests: {cpu: 10m, memory: 32Mi}
+              limits: {memory: 128Mi}
+        grafana:
+          # The sidecar loads dashboards from every namespace (the chart's default); the admin
+          # password is generated into the monitoring-grafana Secret.
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 256Mi}
+        # EKS runs the control plane: there's no scheduler, controller manager or etcd to scrape.
+        kubeControllerManager: {enabled: false}
+        kubeScheduler: {enabled: false}
+        kubeEtcd: {enabled: false}
+        kubeProxy: {enabled: false}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Its CRDs are too large for client-side apply's last-applied annotation.
+      - ServerSideApply=true

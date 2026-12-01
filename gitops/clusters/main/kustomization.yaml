@@ -2,6 +2,7 @@
 resources:
   - ../../addons/cloudnative-pg
   - ../../addons/metrics-server
+  - ../../addons/monitoring
   - ../../addons/tenants
   - karpenter/application.yaml
   - storage-class.yaml

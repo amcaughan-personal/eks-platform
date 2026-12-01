@@ -1,6 +1,7 @@
-# Only pods in the tenant's own namespace may reach its pods; other tenants can't. The one
-# exception is the platform's CloudNativePG operator, which checks each Postgres instance it
-# manages on port 8000. Outbound traffic (AWS, the data APIs) is unrestricted.
+# Only pods in the tenant's own namespace may reach its pods; other tenants can't. The
+# exceptions are the platform's: CloudNativePG's operator, which checks each Postgres instance
+# it manages on port 8000, and Prometheus, which scrapes whatever the tenant's ServiceMonitors
+# and PodMonitors point it at. Outbound traffic (AWS, the data APIs) is unrestricted.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -19,3 +20,10 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
