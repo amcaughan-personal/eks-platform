@@ -113,6 +113,20 @@ inputs = {
     "karpenter.sh/discovery" = local.cluster.name
   }
 
+  # Pods talk to pods on other nodes on any port and protocol (the module's defaults open only
+  # TCP 1025-65535 and DNS, which dropped a tenant's UDP metrics). Tenants' NetworkPolicies
+  # decide which pods may.
+  node_security_group_additional_rules = {
+    ingress_self_all = {
+      description = "Node to node, all traffic"
+      type        = "ingress"
+      protocol    = "-1"
+      from_port   = 0
+      to_port     = 0
+      self        = true
+    }
+  }
+
   eks_managed_node_groups = {
     system = {
       ami_type       = "AL2023_ARM_64_STANDARD"
