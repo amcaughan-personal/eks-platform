@@ -30,7 +30,7 @@ Postgres operator), which MWAA would handle.
 
 ## Clusters are replaceable; what they stand on is not
 
-**Decision:** two layers. `shared/` (the VPC, log storage, every IAM role, Karpenter's queue)
+**Decision:** two layers. `shared/` (the VPC, control-plane log groups, every IAM role, Karpenter's queue)
 stays up and costs about nothing. `clusters/<name>/` is one cluster, named after its folder,
 and can be destroyed and rebuilt at any time.
 

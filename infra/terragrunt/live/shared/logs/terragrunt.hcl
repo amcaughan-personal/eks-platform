@@ -11,7 +11,6 @@ terraform {
 }
 
 inputs = {
-  name           = local.platform.name
   clusters       = local.platform.clusters
   retention_days = 30
 }

@@ -17,7 +17,7 @@ infra/terragrunt/
     platform.hcl      values every stack shares: the platform's name, its clusters
     shared/           what every cluster stands on, kept between clusters
       network/        VPC, public subnets in three zones, no NAT gateway
-      logs/           Airflow task-log bucket, per-cluster log groups
+      logs/           each cluster's control-plane log group
       iam/            each cluster's control-plane and node roles
       karpenter/      each cluster's Karpenter controller role and interruption queue
     clusters/
@@ -161,7 +161,7 @@ API:
 
 Safe to rerun: a second run finds nothing left to do at each step.
 
-`shared/` costs nothing while idle (no NAT gateway, an empty bucket, empty log groups, an
+`shared/` costs nothing while idle (no NAT gateway, a log group, an
 idle queue), so it stays up between clusters. To remove it too, after every cluster is
 down:
 
