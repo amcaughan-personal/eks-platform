@@ -4,3 +4,4 @@ resources:
   - ../../addons/metrics-server
   - ../../addons/tenants
   - karpenter/application.yaml
+  - storage-class.yaml
