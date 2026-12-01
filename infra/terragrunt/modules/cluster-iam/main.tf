@@ -63,3 +63,48 @@ resource "aws_iam_role_policy_attachment" "node" {
   role       = aws_iam_role.node[each.value.cluster].name
   policy_arn = "arn:aws:iam::aws:policy/${each.value.policy}"
 }
+
+# The EBS CSI driver's controller (an EKS add-on), through Pod Identity: it creates, attaches
+# and deletes the volumes behind PersistentVolumeClaims (e.g. a tenant's Postgres). Named
+# <name>-<cluster>-pod-* like every role the cluster's pods get, so the cluster-lifecycle role
+# may pass it to Pod Identity; it trusts only that controller's service account.
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "ebs_csi_assume" {
+  statement {
+    actions = ["sts:AssumeRole", "sts:TagSession"]
+    principals {
+      type        = "Service"
+      identifiers = ["pods.eks.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/kubernetes-namespace"
+      values   = ["kube-system"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/kubernetes-service-account"
+      values   = ["ebs-csi-controller-sa"]
+    }
+  }
+}
+
+resource "aws_iam_role" "ebs_csi" {
+  for_each = toset(var.clusters)
+
+  name               = "${var.name}-${each.key}-pod-ebs-csi"
+  assume_role_policy = data.aws_iam_policy_document.ebs_csi_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "ebs_csi" {
+  for_each = aws_iam_role.ebs_csi
+
+  role       = each.value.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+}

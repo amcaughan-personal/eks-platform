@@ -32,6 +32,7 @@ dependency "iam" {
   mock_outputs = {
     cluster_role_arns = { main = "arn:aws:iam::000000000000:role/mock-cluster" }
     node_role_arns    = { main = "arn:aws:iam::000000000000:role/mock-node" }
+    ebs_csi_role_arns = { main = "arn:aws:iam::000000000000:role/mock-pod-ebs-csi" }
   }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
@@ -98,6 +99,13 @@ inputs = {
     }
     kube-proxy = {}
     coredns    = {}
+    # Volumes for PersistentVolumeClaims (the default StorageClass is gp3, in gitops/).
+    aws-ebs-csi-driver = {
+      pod_identity_association = [{
+        role_arn        = dependency.iam.outputs.ebs_csi_role_arns[local.cluster.name]
+        service_account = "ebs-csi-controller-sa"
+      }]
+    }
   }
 
   # How Karpenter finds the security group for the nodes it launches.
