@@ -29,3 +29,9 @@ Everything goes in the tenant's own namespace, from its repo, like the rest of i
   JSON. Grafana loads them from every namespace.
 
 The platform knows nothing about what a tenant measures.
+
+## On kind
+
+The same add-on runs on the local cluster. Under WSL2 the kernel's clock drifts, so processes'
+start times (`process_start_time_seconds`) creep forward and `AlertmanagerClusterCrashlooping`
+fires although nothing restarted: ignore it there.

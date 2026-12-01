@@ -120,7 +120,8 @@ A change that breaks the rules is refused whole (Argo CD shows why, and what's r
 stays as it was); pods over the budget aren't created, and running ones keep running.
 
 The full contract (what a tenant gets, including the ConfigMap `aws` and Postgres on request,
-what it brings, and working on kind): [docs/tenants.md](docs/tenants.md).
+what it brings, and working on kind): [docs/tenants.md](docs/tenants.md). Monitoring
+(Prometheus, Grafana, Alertmanager, and what tenants add to them): [docs/monitoring.md](docs/monitoring.md).
 
 ## Working on gitops/ locally
 

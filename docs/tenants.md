@@ -10,10 +10,11 @@ What a team gets from this platform, and what it brings. A team joins with one f
 | Namespace | `<name>`, created for the team. Argo CD deploys the team's repo, folder `path` (default `k8s/`, plain manifests or a Helm chart), into it and nowhere else | `gitops/tenant` |
 | Budget | A ResourceQuota (`quota`; default 4 CPU, 16 GiB, 40 pods) and default requests and limits for containers that set none. No pods at the system priorities | `gitops/tenant` |
 | What it may deploy | Namespaced resources only, from its own repo; not its own ResourceQuota or LimitRange. A change that breaks this is refused whole | the tenant's Argo CD project |
-| Network | Only pods in the namespace may connect to its pods. One exception: the CloudNativePG operator, on port 8000. Outbound traffic is open | `gitops/tenant` |
+| Network | Only pods in the namespace may connect to its pods. Two exceptions: the CloudNativePG operator, on port 8000, and Prometheus, to scrape. Outbound traffic is open | `gitops/tenant` |
 | Where it runs | ConfigMap `aws` with `AWS_ACCOUNT_ID` and `AWS_REGION`, for pods to read with `envFrom` (e.g. to build ECR image URLs and bucket names; the account ID never goes in git) | `gitops/root`, set by Terraform or `local-cluster.sh` |
 | AWS access | Each service account in `podRoles` is created in the namespace and linked to its IAM role through EKS Pod Identity | `gitops/tenant`, `clusters/<cluster>/tenants` |
 | Postgres | A CloudNativePG `Cluster` in the namespace becomes a running database, with its credentials and connection URI in the Secret `<cluster>-app` | the `cloudnative-pg` add-on |
+| Monitoring | Prometheus reads the namespace's ServiceMonitors, PodMonitors and PrometheusRules; Grafana loads its ConfigMaps labelled `grafana_dashboard: "1"`. Alerts show in Alertmanager and Grafana ([monitoring.md](monitoring.md)) | the `monitoring` add-on |
 | Nodes | Pods that don't fit on the system nodes get spot nodes from Karpenter, which go away when empty | Karpenter |
 
 ## What a tenant brings
