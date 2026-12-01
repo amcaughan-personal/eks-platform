@@ -3,6 +3,7 @@
 resources:
   - ../../addons/cloudnative-pg
   - ../../addons/metrics-server
+  - ../../addons/monitoring
   - ../../addons/tenants
 
 patches:
