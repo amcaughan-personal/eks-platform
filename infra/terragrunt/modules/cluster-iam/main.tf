@@ -57,6 +57,16 @@ resource "aws_iam_role" "node" {
   assume_role_policy = data.aws_iam_policy_document.node_assume.json
 }
 
+# The nodes' instance profile, for Karpenter's node class to launch with. Made here, not by
+# Karpenter, so Karpenter never creates or deletes anything in IAM and taking a cluster down
+# can't leave a profile behind.
+resource "aws_iam_instance_profile" "node" {
+  for_each = aws_iam_role.node
+
+  name = each.value.name
+  role = each.value.name
+}
+
 resource "aws_iam_role_policy_attachment" "node" {
   for_each = local.node_attachments
 
