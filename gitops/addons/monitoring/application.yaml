@@ -43,8 +43,8 @@ spec:
           # The sidecar loads dashboards from every namespace (the chart's default); the admin
           # password is generated into the monitoring-grafana Secret.
           resources:
-            requests: {cpu: 50m, memory: 256Mi}
-            limits: {memory: 512Mi}
+            requests: {cpu: 50m, memory: 512Mi} # used about 475Mi on EKS
+            limits: {memory: 768Mi}
         # EKS runs the control plane: there's no scheduler, controller manager or etcd to scrape.
         kubeControllerManager: {enabled: false}
         kubeScheduler: {enabled: false}
