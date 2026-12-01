@@ -74,7 +74,7 @@ jobs:
           log="$RUNNER_TEMP/down.log"
           status=0
           scripts/cluster-down.sh main > "$log" 2>&1 || status=$?
-          grep -E '^(Step |  )|Destroy complete|^Cluster main is down' "$log" \
+          grep -E '^Step |^  (terminating|forgot|deleting|LEFT BEHIND|the cluster)|Destroy complete|^Cluster main is down' "$log" \
             | sed -E 's/[0-9]{12}/************/g'
           if [ "$status" != 0 ]; then
             scripts/terraform-errors.sh "$log" || true
