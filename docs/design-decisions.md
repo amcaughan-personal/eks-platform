@@ -126,6 +126,37 @@ refuses a team whose pod roles aren't named after it, so a team can only get its
 Kubernetes version. A team needing stronger isolation (regulated data, its own upgrade pace)
 gets its own cluster, another folder under `clusters/`.
 
+## Network policies decide, not security groups
+
+**Decision:** nodes accept all traffic from each other, and each tenant's NetworkPolicy
+(enforced by the VPC CNI) decides which pods may reach its pods: its own namespace, plus the
+platform's Postgres operator and Prometheus.
+
+**Why:** the EKS module's default node rules open only TCP 1025-65535 and DNS between nodes,
+which silently dropped a tenant's UDP metrics whenever sender and receiver landed on different
+nodes. Security groups apply to whole nodes, which every tenant shares, so they can't express
+"this team's pods"; network policies can.
+
+**Trade-off:** the VPC CNI learns a new pod's address a few seconds after the pod starts, and
+drops what that pod sends before then wherever a policy names it by selector. Short-lived pods
+shouldn't be the ones reporting their own metrics; data-pipelines has its long-lived Airflow
+worker send them instead.
+
+## Monitoring the platform provides, tenants fill
+
+**Decision:** the platform runs Prometheus, Alertmanager and Grafana (kube-prometheus-stack),
+which read every namespace's monitors, rules and dashboards. Tenants ship theirs from their own
+repo, like the rest of their workloads. Alerts show in Alertmanager and Grafana, and nothing is
+kept between clusters.
+
+**Why:** what a pipeline should alert on is the pipeline team's knowledge, so the platform
+knows nothing about it. One stack per cluster costs less than one per team, and dashboards and
+rules as code come back with every new cluster.
+
+**Trade-off:** no alert reaches anyone: fine while a cluster only runs when someone is watching,
+but a cluster that runs unattended needs a receiver (an SNS topic or a chat webhook). Two days of
+metrics, lost with the cluster.
+
 ## No NAT gateway
 
 **Decision:** nodes run in public subnets with public IPs. Their security groups allow no

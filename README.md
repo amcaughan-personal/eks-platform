@@ -31,7 +31,9 @@ infra/terragrunt/
 gitops/               everything Argo CD installs
   argocd/             Argo CD: the upstream chart's version and this platform's values
   root/               the one app a cluster starts from; points Argo CD at clusters/<name>/
-  addons/             what every cluster runs: metrics-server, the tenants ApplicationSet
+  addons/             what every cluster runs: metrics-server, CloudNativePG (Postgres for
+                      tenants), monitoring (Prometheus, Alertmanager, Grafana), the tenants
+                      ApplicationSet
   tenant/             what every tenant team gets (a Helm chart)
   tenants/<name>/     one folder per tenant team: its repo, budget and pod roles
   clusters/
@@ -48,7 +50,8 @@ Argo CD itself). Argo CD installs everything else from `gitops/clusters/<name>/`
 the cluster matching it.
 
 Karpenter adds nodes when pods don't fit on the system nodes (spot first, Graviton or
-x86) and removes them five minutes after they empty.
+x86) and removes them five minutes after they empty. Nodes accept all traffic from each
+other; network policies decide which pods may talk.
 
 Clusters are replaceable: rebuilding one, or upgrading by standing up a second beside
 it, never touches `shared/`.
@@ -111,8 +114,9 @@ podRoles:                                   # service account -> IAM role in the
 Argo CD then gives the team a namespace, that budget (and default pod sizes), and an Argo CD
 project that deploys only from their repo, only into their namespace, and nothing
 cluster-wide or that changes their budget. Their pods accept traffic only from their own
-namespace, and can't use the system priorities to push other teams' pods off a node. From then on they ship by merging in their own
-repo. The `clusters/<name>/tenants` stack links each service account to its IAM role
+namespace (and from the platform's Postgres operator and Prometheus), and can't use the
+system priorities to push other teams' pods off a node. From then on they ship by merging in
+their own repo. The `clusters/<name>/tenants` stack links each service account to its IAM role
 through Pod Identity; roles must be named `<name>-pod-*`, so a team can only get roles from
 its own repo, and personal-infra's `cluster-lifecycle` role may pass exactly those.
 
