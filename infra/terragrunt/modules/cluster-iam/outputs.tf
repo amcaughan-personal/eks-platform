@@ -1,15 +1,15 @@
 output "cluster_role_arns" {
-  value = { for cluster, role in aws_iam_role.cluster : cluster => role.arn }
+  value = { for cluster, m in module.cluster : cluster => m.cluster_role_arn }
 }
 
 output "node_role_arns" {
-  value = { for cluster, role in aws_iam_role.node : cluster => role.arn }
+  value = { for cluster, m in module.cluster : cluster => m.node_role_arn }
 }
 
 output "ebs_csi_role_arns" {
-  value = { for cluster, role in aws_iam_role.ebs_csi : cluster => role.arn }
+  value = { for cluster, m in module.cluster : cluster => m.ebs_csi_role_arn }
 }
 
 output "node_instance_profile_names" {
-  value = { for cluster, profile in aws_iam_instance_profile.node : cluster => profile.name }
+  value = { for cluster, m in module.cluster : cluster => m.node_instance_profile_name }
 }
