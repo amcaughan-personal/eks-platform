@@ -31,9 +31,9 @@ infra/terragrunt/
 gitops/               everything Argo CD installs
   argocd/             Argo CD: the upstream chart's version and this platform's values
   root/               the one app a cluster starts from; points Argo CD at clusters/<name>/
-  addons/             what every cluster runs: metrics-server, CloudNativePG (Postgres for
-                      tenants), monitoring (Prometheus, Alertmanager, Grafana), the tenants
-                      ApplicationSet
+  addons/             what every cluster runs: Argo CD itself, metrics-server, CloudNativePG
+                      (Postgres for tenants), monitoring (Prometheus, Alertmanager, Grafana),
+                      the tenants ApplicationSet
   tenant/             what every tenant team gets (a Helm chart)
   tenants/<name>/     one folder per tenant team: its repo, budget and pod roles
   clusters/
@@ -47,7 +47,8 @@ scripts/
 
 Terraform creates only what has to exist before Argo CD can run (the cluster, Karpenter,
 Argo CD itself). Argo CD installs everything else from `gitops/clusters/<name>/`, and keeps
-the cluster matching it.
+the cluster matching it. That includes Argo CD: Terraform installs it once, and from then on
+a change to `gitops/argocd/` is applied by Argo CD itself.
 
 The platform's own pods (Argo CD, Karpenter, monitoring, CoreDNS, the Postgres operator) run
 on one on-demand system node, which tenants' pods can't use. Karpenter adds nodes for tenants'

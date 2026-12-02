@@ -1,0 +1,32 @@
+# Argo CD manages itself. Terraform (clusters/<name>/bootstrap) or scripts/local-cluster.sh
+# installs it once, from the same chart (gitops/argocd) under the same release name, so this
+# Application adopts what they installed; from then on, a change to gitops/argocd is applied
+# by Argo CD within minutes, on the branch the root app follows.
+#
+# No resources finalizer, unlike the other apps: deleting this Application must not
+# uninstall Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  labels:
+    eks-platform/follows-root: "true"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/amcaughan-personal/eks-platform.git
+    targetRevision: main # the root app sets the branch it follows
+    path: gitops/argocd
+    helm:
+      releaseName: argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Its CRDs are too large for client-side apply's last-applied annotation.
+      - ServerSideApply=true
