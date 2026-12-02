@@ -3,6 +3,9 @@
 argo-cd:
   global:
     domain: argocd.local
+    # Every Argo CD pod runs on the system node (on kind too: scripts/kind.yaml).
+    nodeSelector: { node-role: system }
+    tolerations: [{ key: CriticalAddonsOnly, operator: Exists }]
 
   configs:
     params:

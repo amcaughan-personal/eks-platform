@@ -12,6 +12,11 @@ spec:
     repoURL: https://kubernetes-sigs.github.io/metrics-server/
     chart: metrics-server
     targetRevision: 3.14.0
+    helm:
+      valuesObject:
+        # On the system node, like every platform pod.
+        nodeSelector: {node-role: system}
+        tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system

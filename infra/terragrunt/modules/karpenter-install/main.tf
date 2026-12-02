@@ -24,6 +24,8 @@ resource "helm_release" "karpenter" {
     # One replica fits the single system node; Karpenter keeps working nodes running
     # while it restarts.
     replicas = 1
+    # On the system node, like every platform pod (the chart already tolerates its taint).
+    nodeSelector = { "node-role" = "system" }
     controller = {
       resources = {
         requests = { cpu = "250m", memory = "512Mi" }
