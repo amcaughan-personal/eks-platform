@@ -47,15 +47,18 @@ grant nothing).
 
 **Decision:** Terraform creates only what must exist before Argo CD can run: the cluster,
 Karpenter and Argo CD itself. Argo CD installs everything else from `gitops/` and keeps the
-cluster matching git. The same Argo CD chart and values run on a local kind cluster for
-working on `gitops/` without AWS, and every pull request validates the manifests against
-their schemas, custom resources included.
+cluster matching git, Argo CD included: Terraform installs it once, then ignores it, and
+Argo CD's own Application (`gitops/addons/argocd`) adopts it. The same Argo CD chart and
+values run on a local kind cluster for working on `gitops/` without AWS, and every pull
+request validates the manifests against their schemas, custom resources included.
 
 **Why:** in-cluster software changes far more often than infrastructure. GitOps gives it
 review, history and drift correction without a Terraform apply, and a cluster rebuilt from
 nothing converges on its own.
 
-**Trade-off:** two tools to understand, with a deliberate line between them.
+**Trade-off:** two tools to understand, with a deliberate line between them. A change that
+breaks Argo CD can't be fixed by Argo CD: recovery is a `helm upgrade` by hand, or the next
+cluster-up.
 
 ## Karpenter on spot, self-managed
 
@@ -63,7 +66,8 @@ nothing converges on its own.
 removes them five minutes after they empty, within a ceiling of 16 CPUs. It's installed and run
 by the platform, not through EKS Auto Mode.
 
-**Why:** capacity follows the work, so an idle cluster runs only the system node. Running Karpenter
+**Why:** capacity follows the work, so an idle cluster runs the system node and only what tenants' long-running services need
+(for data-pipelines, Airflow's scheduler and web server: one small spot node). Running Karpenter
 directly (its IAM, interruption queue and version upgrades) is the operational work Auto Mode
 hides, and it avoids Auto Mode's per-instance fee, which AWS charges on top of EC2 regardless
 of spot discounts.

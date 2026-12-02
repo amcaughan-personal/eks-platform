@@ -1,5 +1,6 @@
 # Everything Argo CD runs on the main cluster.
 resources:
+  - ../../addons/argocd
   - ../../addons/cloudnative-pg
   - ../../addons/metrics-server
   - ../../addons/monitoring

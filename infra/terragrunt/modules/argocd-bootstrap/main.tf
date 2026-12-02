@@ -12,6 +12,12 @@ resource "helm_release" "argocd" {
   create_namespace  = true
   chart             = "${var.gitops_dir}/argocd"
   dependency_update = true
+
+  # Installed once: from then on Argo CD manages itself (gitops/addons/argocd), so Terraform
+  # leaves later changes to it.
+  lifecycle {
+    ignore_changes = all
+  }
 }
 
 resource "helm_release" "root" {
