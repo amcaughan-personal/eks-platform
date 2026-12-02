@@ -18,7 +18,7 @@ name="eks-platform-local"
 case "${1:-}" in
   up)
     branch="${2:-$(git rev-parse --abbrev-ref HEAD)}"
-    kind get clusters 2>/dev/null | grep -qx "$name" || kind create cluster --name "$name" --wait 2m
+    kind get clusters 2>/dev/null | grep -qx "$name" || kind create cluster --name "$name" --config scripts/kind.yaml --wait 2m
     kubectl config use-context "kind-$name" >/dev/null
 
     helm dependency update gitops/argocd >/dev/null

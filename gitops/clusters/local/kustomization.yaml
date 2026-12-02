@@ -13,8 +13,6 @@ patches:
       name: metrics-server
     patch: |-
       - op: add
-        path: /spec/source/helm
+        path: /spec/source/helm/valuesObject/args
         value:
-          valuesObject:
-            args:
-              - --kubelet-insecure-tls
+          - --kubelet-insecure-tls

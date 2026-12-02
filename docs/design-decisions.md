@@ -6,6 +6,7 @@ Why the platform is built the way it is, and what each choice gives up.
 - [Clusters are replaceable; what they stand on is not](#clusters-are-replaceable-what-they-stand-on-is-not)
 - [Terraform bootstraps, Argo CD runs everything else](#terraform-bootstraps-argo-cd-runs-everything-else)
 - [Karpenter on spot, self-managed](#karpenter-on-spot-self-managed)
+- [The platform on its own node](#the-platform-on-its-own-node)
 - [Pod Identity, not IRSA](#pod-identity-not-irsa)
 - [Up on approval, down every night, verified empty](#up-on-approval-down-every-night-verified-empty)
 - [A CI role that can only do one job](#a-ci-role-that-can-only-do-one-job)
@@ -62,13 +63,28 @@ nothing converges on its own.
 removes them five minutes after they empty, within a ceiling of 16 CPUs. It's installed and run
 by the platform, not through EKS Auto Mode.
 
-**Why:** capacity follows the work, so an idle cluster runs one small node. Running Karpenter
+**Why:** capacity follows the work, so an idle cluster runs only the system node. Running Karpenter
 directly (its IAM, interruption queue and version upgrades) is the operational work Auto Mode
 hides, and it avoids Auto Mode's per-instance fee, which AWS charges on top of EC2 regardless
 of spot discounts.
 
 **Trade-off:** more to maintain. A team optimising for low upkeep should choose Auto Mode and
 accept the fee.
+
+## The platform on its own node
+
+**Decision:** the platform's pods (Argo CD, Karpenter, monitoring, CoreDNS, the Postgres
+operator, the EBS CSI controller) run on one on-demand system node, chosen by its label
+`node-role: system`. A taint, `CriticalAddonsOnly`, keeps every other pod off it, so tenants
+always run on Karpenter's nodes. The local kind cluster has the same two kinds of node.
+
+**Why:** spot interruptions and consolidation would otherwise restart the platform whenever its
+pods shared a node with tenants, and a busy tenant could fill the node Karpenter itself needs.
+On a node of its own, the platform's size is known and fixed.
+
+**Trade-off:** the system node is sized for the platform (a t4g.large: about 25 pods and 3 GiB
+of requests), and is mostly idle capacity tenants can't use. A platform add-on that outgrows it
+means a bigger node, not another spot node.
 
 ## Pod Identity, not IRSA
 

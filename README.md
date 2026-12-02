@@ -23,7 +23,7 @@ infra/terragrunt/
     clusters/
       main/
         cluster.hcl   its name and Kubernetes version; tags everything Cluster = main
-        eks/          control plane, a small system node group, core add-ons
+        eks/          control plane, the system node group, core add-ons
         karpenter/    Karpenter, signed in to AWS through EKS Pod Identity
         tenants/      each tenant's Pod Identity links, from gitops/tenants/
         bootstrap/    Argo CD, and the root app that points it at gitops/clusters/main/
@@ -49,8 +49,9 @@ Terraform creates only what has to exist before Argo CD can run (the cluster, Ka
 Argo CD itself). Argo CD installs everything else from `gitops/clusters/<name>/`, and keeps
 the cluster matching it.
 
-Karpenter adds nodes when pods don't fit on the system nodes (spot first, Graviton or
-x86) and removes them five minutes after they empty. Nodes accept all traffic from each
+The platform's own pods (Argo CD, Karpenter, monitoring, CoreDNS, the Postgres operator) run
+on one on-demand system node, which tenants' pods can't use. Karpenter adds nodes for tenants'
+pods (spot first, Graviton or x86) and removes them five minutes after they empty. Nodes accept all traffic from each
 other; network policies decide which pods may talk.
 
 Clusters are replaceable: rebuilding one, or upgrading by standing up a second beside
@@ -131,7 +132,8 @@ what it brings, and working on kind): [docs/tenants.md](docs/tenants.md). Monito
 
 `scripts/local-cluster.sh up` creates a [kind](https://kind.sigs.k8s.io) cluster in Docker,
 installs Argo CD with the same chart and values, and points it at `gitops/clusters/local/`
-on the current branch (push it first). `scripts/local-cluster.sh down` deletes it. The dev
+on the current branch (push it first). Like EKS, it has a system node for the platform and a
+worker for tenants (`scripts/kind.yaml`). `scripts/local-cluster.sh down` deletes it. The dev
 container needs the host's Docker: VS Code sets that up; with `docker run`, add
 `--network host -v /var/run/docker.sock:/var/run/docker.sock --group-add $(getent group docker | cut -d: -f3)`.
 

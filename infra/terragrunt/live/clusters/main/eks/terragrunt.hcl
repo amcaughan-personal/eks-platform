@@ -42,8 +42,8 @@ dependencies {
   paths = ["../../../shared/logs"]
 }
 
-# The control plane, one small system node group and the core add-ons. Karpenter adds
-# nodes for everything else.
+# The control plane, one system node group and the core add-ons. Platform pods run on the
+# system node; Karpenter adds nodes for everything else.
 inputs = {
   name               = local.cluster.name
   kubernetes_version = local.cluster.kubernetes_version
@@ -98,9 +98,14 @@ inputs = {
       before_compute = true
     }
     kube-proxy = {}
-    coredns    = {}
+    # Platform pods run on the system node (see eks_managed_node_groups). Both add-ons already
+    # tolerate its taint.
+    coredns = {
+      configuration_values = jsonencode({ nodeSelector = { "node-role" = "system" } })
+    }
     # Volumes for PersistentVolumeClaims (the default StorageClass is gp3, in gitops/).
     aws-ebs-csi-driver = {
+      configuration_values = jsonencode({ controller = { nodeSelector = { "node-role" = "system" } } })
       pod_identity_association = [{
         role_arn        = dependency.iam.outputs.ebs_csi_role_arns[local.cluster.name]
         service_account = "ebs-csi-controller-sa"
@@ -127,10 +132,14 @@ inputs = {
     }
   }
 
+  # The system node: on-demand, so the platform (Argo CD, Karpenter, monitoring, CoreDNS, the
+  # Postgres operator) isn't restarted by spot interruptions or consolidation. Platform pods
+  # select it by label; the taint keeps tenants off it, so they can't crowd out Karpenter.
+  # t4g.large: the platform needs about 25 pods and 3 GiB (a medium holds 17 pods).
   eks_managed_node_groups = {
     system = {
       ami_type       = "AL2023_ARM_64_STANDARD"
-      instance_types = ["t4g.medium"]
+      instance_types = ["t4g.large"]
 
       min_size     = 1
       max_size     = 2
@@ -141,6 +150,13 @@ inputs = {
 
       labels = {
         "node-role" = "system"
+      }
+      taints = {
+        critical_addons_only = {
+          key    = "CriticalAddonsOnly"
+          value  = "true"
+          effect = "NO_SCHEDULE"
+        }
       }
     }
   }

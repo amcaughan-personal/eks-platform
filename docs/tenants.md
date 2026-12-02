@@ -15,7 +15,7 @@ What a team gets from this platform, and what it brings. A team joins with one f
 | AWS access | Each service account in `podRoles` is created in the namespace and linked to its IAM role through EKS Pod Identity | `gitops/tenant`, `clusters/<cluster>/tenants` |
 | Postgres | A CloudNativePG `Cluster` in the namespace becomes a running database, with its credentials and connection URI in the Secret `<cluster>-app` | the `cloudnative-pg` add-on |
 | Monitoring | Prometheus reads the namespace's ServiceMonitors, PodMonitors and PrometheusRules; Grafana loads its ConfigMaps labelled `grafana_dashboard: "1"`. Alerts show in Alertmanager and Grafana ([monitoring.md](monitoring.md)) | the `monitoring` add-on |
-| Nodes | Pods that don't fit on the system nodes get spot nodes from Karpenter, which go away when empty | Karpenter |
+| Nodes | Spot nodes from Karpenter, which go away when empty (the system node is the platform's) | Karpenter |
 
 ## What a tenant brings
 

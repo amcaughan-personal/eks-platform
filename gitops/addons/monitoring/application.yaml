@@ -24,6 +24,17 @@ spec:
       valuesObject:
         # Short names: monitoring-prometheus, monitoring-grafana, monitoring-alertmanager.
         fullnameOverride: monitoring
+        # Every pod but node-exporter (a DaemonSet, on every node) runs on the system node.
+        prometheusOperator:
+          nodeSelector: {node-role: system}
+          tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
+          admissionWebhooks:
+            patch:
+              nodeSelector: {node-role: system}
+              tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
+        kube-state-metrics:
+          nodeSelector: {node-role: system}
+          tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
         prometheus:
           prometheusSpec:
             # Every namespace's monitors and rules, not just this release's.
@@ -31,11 +42,15 @@ spec:
             podMonitorSelectorNilUsesHelmValues: false
             ruleSelectorNilUsesHelmValues: false
             retention: 2d
+            nodeSelector: {node-role: system}
+            tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
             resources:
               requests: {cpu: 100m, memory: 512Mi}
               limits: {memory: 1Gi}
         alertmanager:
           alertmanagerSpec:
+            nodeSelector: {node-role: system}
+            tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
             resources:
               requests: {cpu: 10m, memory: 32Mi}
               limits: {memory: 128Mi}
@@ -45,6 +60,8 @@ spec:
           resources:
             requests: {cpu: 50m, memory: 512Mi} # used about 475Mi on EKS
             limits: {memory: 768Mi}
+          nodeSelector: {node-role: system}
+          tolerations: [{key: CriticalAddonsOnly, operator: Exists}]
         # EKS runs the control plane: there's no scheduler, controller manager or etcd to scrape.
         kubeControllerManager: {enabled: false}
         kubeScheduler: {enabled: false}

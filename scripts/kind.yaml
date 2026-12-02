@@ -1,0 +1,19 @@
+# The local kind cluster (scripts/local-cluster.sh), shaped like EKS: a system node with the
+# same label and taint as EKS's system node group, where the platform's pods run, and a worker
+# for tenants (Karpenter's nodes on EKS).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    labels:
+      node-role: system
+    kubeadmConfigPatches:
+      # Replaces kind's control-plane taint, which the platform's pods don't tolerate.
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          taints:
+            - key: CriticalAddonsOnly
+              value: "true"
+              effect: NoSchedule
+  - role: worker
