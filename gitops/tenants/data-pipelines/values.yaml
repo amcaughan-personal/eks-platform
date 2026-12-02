@@ -1,5 +1,19 @@
-# https://github.com/amcaughan-personal/data-pipelines
+# The data-pipelines team (https://github.com/amcaughan-personal/data-pipelines). Anything not
+# set here comes from the platform's defaults in gitops/tenant/values.yaml; maps merge key by
+# key, so `quota` below changes memory and keeps the default CPU and pod count.
 repo: https://github.com/amcaughan-personal/data-pipelines.git
+
+# More memory than the default 16Gi: each Airflow task runs in its own pod, requesting 512Mi
+# and allowed 768Mi, and the long-running services hold about 4.5Gi. 24Gi lets about 25
+# tasks run at once (16Gi: about 15).
+quota:
+  memory: 24Gi
+
+# Smaller than the default 250m / 256Mi: the containers that don't size themselves are
+# Airflow's log-groomer sidecars, which only delete old log files.
+defaults:
+  cpu: 50m
+  memory: 128Mi
 
 podRoles:
   tasks: data-pipelines-pod-tasks
