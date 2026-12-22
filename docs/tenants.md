@@ -31,7 +31,9 @@ What a team gets from this platform, and what it brings. A team joins with one f
 
 ## Onboarding
 
-1. The team's repo exists, with its pod roles applied and the folder Argo CD will deploy.
+1. The team's repo exists, with its pod roles applied and the folder Argo CD will deploy. Pod
+   roles need the repo's CI roles and permissions boundary first, set up in
+   [personal-infra](https://github.com/amcaughan-personal/personal-infra).
 2. A pull request here adds `gitops/tenants/<name>/values.yaml`: `repo`, and if needed `path`,
    `quota`, `defaults` and `podRoles`. It holds only that contract, nothing about the team's
    workloads.

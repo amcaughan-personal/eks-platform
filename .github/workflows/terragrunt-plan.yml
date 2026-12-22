@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "infra/**"
+      - "gitops/tenants/**" # the tenants stack reads each team's values
       - ".tool-versions"
       - ".github/workflows/terragrunt-plan.yml"
 
