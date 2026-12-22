@@ -3,7 +3,7 @@
 The `monitoring` add-on (kube-prometheus-stack, `gitops/addons/monitoring`) runs Prometheus,
 Alertmanager and Grafana in the `monitoring` namespace, with the cluster's own metrics,
 dashboards and alerts (nodes, pods, Kubernetes itself). It keeps nothing: Prometheus holds two
-days in memory-backed storage, and the cluster is disposable.
+days on its node's disk, and the cluster is disposable.
 
 ## Opening it
 

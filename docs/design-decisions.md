@@ -143,8 +143,10 @@ Pod Identity. Every such role carries its repo's permissions boundary, and the t
 refuses a team whose pod roles aren't named after it, so a team can only get its own roles.
 
 **Trade-off:** namespaces are a policy boundary, not hardware: teams share nodes and the
-Kubernetes version. A team needing stronger isolation (regulated data, its own upgrade pace)
-gets its own cluster, another folder under `clusters/`.
+Kubernetes version. Nothing checks what a pod asks for, so a team could tolerate the system
+node's taint or run a privileged pod; the teams here are trusted. A team
+needing stronger isolation (regulated data, its own upgrade pace) gets its own cluster, another
+folder under `clusters/`.
 
 ## Network policies decide, not security groups
 

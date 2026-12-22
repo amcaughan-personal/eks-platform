@@ -51,9 +51,10 @@ the cluster matching it. That includes Argo CD: Terraform installs it once, and 
 a change to `gitops/argocd/` is applied by Argo CD itself.
 
 The platform's own pods (Argo CD, Karpenter, monitoring, CoreDNS, the Postgres operator) run
-on one on-demand system node, which tenants' pods can't use. Karpenter adds nodes for tenants'
-pods (spot first, Graviton or x86) and removes them five minutes after they empty. Nodes accept all traffic from each
-other; network policies decide which pods may talk.
+on one on-demand system node, whose taint keeps tenants' pods off unless they tolerate it.
+Karpenter adds nodes for tenants' pods (spot first, Graviton or x86) and removes them five
+minutes after they empty. Nodes accept all traffic from each other; network policies decide
+which pods may talk.
 
 Clusters are replaceable: rebuilding one, or upgrading by standing up a second beside
 it, never touches `shared/`.
@@ -64,10 +65,14 @@ Terragrunt runs in the dev container (`.devcontainer/`), with `~/.aws` mounted:
 
 ```bash
 docker build -f .devcontainer/Dockerfile -t eks-platform-dev .
-docker run --rm -it -v "$PWD:/workspace" -v "$HOME/.aws:/home/dev/.aws" -e AWS_PROFILE=default eks-platform-dev
+docker run --rm -it --network host -v "$PWD:/workspace" -v "$HOME/.aws:/home/dev/.aws" -e AWS_PROFILE=default eks-platform-dev
 cd /workspace/infra/terragrunt/live
 terragrunt run --all -- plan
 ```
+
+CI plans `shared/` but doesn't apply it: after merging a change there, run
+`terragrunt run --all --working-dir shared -- apply` from the dev container. The clusters are applied by
+the workflows below.
 
 ## Bring a cluster up
 
@@ -136,7 +141,7 @@ installs Argo CD with the same chart and values, and points it at `gitops/cluste
 on the current branch (push it first). Like EKS, it has a system node for the platform and a
 worker for tenants (`scripts/kind.yaml`). `scripts/local-cluster.sh down` deletes it. The dev
 container needs the host's Docker: VS Code sets that up; with `docker run`, add
-`--network host -v /var/run/docker.sock:/var/run/docker.sock --group-add $(getent group docker | cut -d: -f3)`.
+`-v /var/run/docker.sock:/var/run/docker.sock --group-add $(getent group docker | cut -d: -f3)`.
 
 ## Take it down
 
@@ -184,5 +189,5 @@ Every pull request also validates `gitops/` with kubeconform: each manifest and 
 cluster's rendered kustomization against Kubernetes' schemas and, for custom resources such
 as Argo CD Applications and Karpenter NodePools, their published schemas. Unknown fields
 fail, so a misspelt setting is caught before Argo CD applies it. Pull requests that touch
-`infra/` also get a Terragrunt plan comment, and `shared/` is checked for drift every
-morning.
+`infra/` or a tenant's values also get a Terragrunt plan comment, and `shared/` is checked for
+drift every morning.
