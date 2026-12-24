@@ -142,6 +142,10 @@ delegates one bounded rule: the CI role may hand pods any role named `*-pod-*`, 
 Pod Identity. Every such role carries its repo's permissions boundary, and the tenants stack
 refuses a team whose pod roles aren't named after it, so a team can only get its own roles.
 
+Whether a team runs is a separate switch, in each cluster's `tenants.yaml`. The folder says what a
+team may run, not that it runs now, so bringing a cluster up for one team doesn't start the
+others, and a team can be paused without losing its setup.
+
 **Trade-off:** namespaces are a policy boundary, not hardware: teams share nodes and the
 Kubernetes version. Nothing checks what a pod asks for, so a team could tolerate the system
 node's taint or run a privileged pod; the teams here are trusted. A team

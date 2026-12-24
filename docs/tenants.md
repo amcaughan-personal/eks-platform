@@ -36,9 +36,13 @@ What a team gets from this platform, and what it brings. A team joins with one f
    [personal-infra](https://github.com/amcaughan-personal/personal-infra).
 2. A pull request here adds `gitops/tenants/<name>/values.yaml`: `repo`, and if needed `path`,
    `quota`, `defaults` and `podRoles`. It holds only that contract, nothing about the team's
-   workloads.
-3. Merged, Argo CD creates the namespace and deploys the team's folder. On EKS, the next
+   workloads. The same pull request adds the team to `gitops/clusters/<cluster>/tenants.yaml`.
+3. Merged with `enabled: true`, Argo CD creates the namespace and deploys the team's folder. On EKS, the next
    cluster-up links the pod roles.
+
+Setting `enabled: false` later stops the team: Argo CD deletes its namespace and everything in
+it, and keeps the folder and pod roles for when it's switched on again. An install still in
+progress ends first, which takes at most 10 minutes.
 
 ## Working on kind
 

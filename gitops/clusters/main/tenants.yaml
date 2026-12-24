@@ -1,0 +1,6 @@
+# Which tenants run on the main cluster. Merge a change here to start or stop one: a running
+# cluster follows within a few minutes, and a new one starts with what this says.
+# Stopping a tenant deletes everything it runs on the cluster, including its Postgres.
+# Each name is a folder in gitops/tenants/.
+- name: data-pipelines
+  enabled: false

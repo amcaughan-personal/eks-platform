@@ -5,12 +5,9 @@ locals {
   name               = basename(dirname(get_original_terragrunt_dir())) # clusters/<name>/<stack>
   kubernetes_version = "1.37"
 
-  # IAM roles (path and name) with admin access to the cluster: CI's cluster-lifecycle role
-  # (personal-infra), and the AWS SSO administrator role used locally.
-  admins = [
-    "github-ci-cluster-lifecycle-eks-platform",
-    "aws-reserved/sso.amazonaws.com/us-east-2/AWSReservedSSO_AdministratorAccess_780a7bbb961c3feb",
-  ]
+  # IAM roles with admin access to the cluster, besides the AWS SSO administrator role used
+  # locally: CI's cluster-lifecycle role (personal-infra).
+  admins = ["github-ci-cluster-lifecycle-eks-platform"]
 }
 
 inputs = {

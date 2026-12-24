@@ -30,9 +30,10 @@ dependency "iam" {
   config_path = "../../../shared/iam"
 
   mock_outputs = {
-    cluster_role_arns = { main = "arn:aws:iam::000000000000:role/mock-cluster" }
-    node_role_arns    = { main = "arn:aws:iam::000000000000:role/mock-node" }
-    ebs_csi_role_arns = { main = "arn:aws:iam::000000000000:role/mock-pod-ebs-csi" }
+    cluster_role_arns   = { main = "arn:aws:iam::000000000000:role/mock-cluster" }
+    node_role_arns      = { main = "arn:aws:iam::000000000000:role/mock-node" }
+    ebs_csi_role_arns   = { main = "arn:aws:iam::000000000000:role/mock-pod-ebs-csi" }
+    sso_admin_role_arns = ["arn:aws:iam::000000000000:role/mock-sso-admin"]
   }
   mock_outputs_allowed_terraform_commands = ["init", "validate", "plan", "providers", "show"]
 }
@@ -59,12 +60,15 @@ inputs = {
   endpoint_public_access  = true
   endpoint_private_access = true
 
-  # Admin access for the roles in cluster.hcl, whoever created the cluster.
+  # Admin access for the roles in cluster.hcl and the SSO administrator, whoever created the cluster.
   authentication_mode                      = "API"
   enable_cluster_creator_admin_permissions = false
   access_entries = {
-    for role in local.cluster.admins : basename(role) => {
-      principal_arn = "arn:aws:iam::${get_aws_account_id()}:role/${role}"
+    for arn in concat(
+      [for role in local.cluster.admins : "arn:aws:iam::${get_aws_account_id()}:role/${role}"],
+      dependency.iam.outputs.sso_admin_role_arns,
+      ) : basename(arn) => {
+      principal_arn = arn
       policy_associations = {
         admin = {
           policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"

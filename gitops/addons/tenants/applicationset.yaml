@@ -1,5 +1,6 @@
-# One tenant install (gitops/tenant, with its values) for each gitops/tenants/<name>/.
-# Onboarding a team is adding its folder.
+# One tenant install (gitops/tenant, with the values in gitops/tenants/<name>/) for each tenant
+# switched on in this cluster's tenants.yaml.
+# Switching one off there removes it.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -15,10 +16,13 @@ spec:
         repoURL: https://github.com/amcaughan-personal/eks-platform.git
         revision: main # the root app sets the branch it follows
         files:
-          - path: gitops/tenants/*/values.yaml
+          - path: gitops/clusters/main/tenants.yaml # the root app sets the cluster
+      selector:
+        matchLabels:
+          enabled: "true"
   template:
     metadata:
-      name: "tenant-{{ .path.basename }}"
+      name: "tenant-{{ .name }}"
       namespace: argocd
       finalizers:
         - resources-finalizer.argocd.argoproj.io/foreground
@@ -30,10 +34,10 @@ spec:
         path: gitops/tenant
         helm:
           valueFiles:
-            - "../tenants/{{ .path.basename }}/values.yaml"
+            - "../tenants/{{ .name }}/values.yaml"
           parameters:
             - name: name
-              value: "{{ .path.basename }}"
+              value: "{{ .name }}"
       destination:
         server: https://kubernetes.default.svc
       syncPolicy:
