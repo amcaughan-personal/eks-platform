@@ -3,4 +3,4 @@
 # Stopping a tenant deletes everything it runs on the cluster, including its Postgres.
 # Each name is a folder in gitops/tenants/.
 - name: demo-eks-data-pipelines
-  enabled: false
+  enabled: true
