@@ -1,9 +1,15 @@
 # Deploys the tenant's folder, from its repo, into its namespace, within its project.
+#
+# In a later sync wave than everything else in this chart, because Argo CD deletes in reverse
+# wave order: when a tenant is switched off, its app goes first, while the project it needs to
+# clean up after itself still exists. Deleted together, the app can lose its project and hang.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: {{ .Values.name }}
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
   finalizers:
     - resources-finalizer.argocd.argoproj.io/foreground
 spec:

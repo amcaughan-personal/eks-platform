@@ -35,7 +35,8 @@ gitops/               everything Argo CD installs
                       (Postgres for tenants), monitoring (Prometheus, Alertmanager, Grafana),
                       the tenants ApplicationSet
   tenant/             what every tenant team gets (a Helm chart)
-  tenants/<name>/     one folder per tenant team: its repo, budget and pod roles
+  tenants/<name>/     one folder per tenant team: its repo, budget and pod roles (each cluster's
+                      tenants.yaml says which ones it runs)
   clusters/
     main/             what the main cluster runs: the add-ons, Karpenter's node pool
     local/            what the local kind cluster runs: the add-ons that don't need AWS
@@ -85,6 +86,16 @@ personal-infra, which can manage this cluster's resources and nothing else. Both
 summary lines (this repo is public). cluster-up finishes once Argo CD's applications are
 synced and healthy.
 
+Which tenants run is set in [`gitops/clusters/main/tenants.yaml`](gitops/clusters/main/tenants.yaml):
+
+```yaml
+- name: data-pipelines
+  enabled: false
+```
+
+Merging a change there starts or stops a tenant on a running cluster within a few minutes. With
+every tenant off, a cluster runs only the platform.
+
 `KEEP_CLUSTER_UP`, like every GitHub setting in this org, comes from personal-infra: an SSM
 parameter at `/github/eks-platform/cluster-down/KEEP_CLUSTER_UP` (value `true`) becomes that
 environment's variable when personal-infra's GitHub stack is applied. Delete the parameter
@@ -107,8 +118,8 @@ kubectl -n argocd port-forward svc/argocd-server 8080:80    # then http://localh
 
 ## Onboarding a team
 
-A team that needs compute gets one folder, `gitops/tenants/<name>/values.yaml`, added in one
-pull request:
+A team that needs compute gets one folder, `gitops/tenants/<name>/values.yaml`, and a line in
+each cluster's `tenants.yaml` to switch it on, added in one pull request:
 
 ```yaml
 repo: https://github.com/amcaughan-personal/<their-repo>.git
@@ -138,7 +149,8 @@ what it brings, and working on kind): [docs/tenants.md](docs/tenants.md). Monito
 
 `scripts/local-cluster.sh up` creates a [kind](https://kind.sigs.k8s.io) cluster in Docker,
 installs Argo CD with the same chart and values, and points it at `gitops/clusters/local/`
-on the current branch (push it first). Like EKS, it has a system node for the platform and a
+on the current branch (push it first). It runs the tenants switched on in
+`gitops/clusters/local/tenants.yaml`. Like EKS, it has a system node for the platform and a
 worker for tenants (`scripts/kind.yaml`). `scripts/local-cluster.sh down` deletes it. The dev
 container needs the host's Docker: VS Code sets that up; with `docker run`, add
 `-v /var/run/docker.sock:/var/run/docker.sock --group-add $(getent group docker | cut -d: -f3)`.
