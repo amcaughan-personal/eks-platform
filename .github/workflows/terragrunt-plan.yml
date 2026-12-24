@@ -32,4 +32,4 @@ jobs:
       # anonymous pulls from GitHub's runners.
       before_plan: scripts/public-ecr-login.sh
     secrets:
-      aws_role_arn: ${{ secrets.PLAN_ROLE_ARN }}
+      aws_role_arn: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-ci-plan-eks-platform
