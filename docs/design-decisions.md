@@ -66,9 +66,9 @@ cluster-up.
 removes them five minutes after they empty, within a ceiling of 16 CPUs. It's installed and run
 by the platform, not through EKS Auto Mode.
 
-**Why:** capacity follows the work, so an idle cluster runs the system node and only what tenants' long-running services need
-(for data-pipelines, Airflow's scheduler and web server: one small spot node). Running Karpenter
-directly (its IAM, interruption queue and version upgrades) is the operational work Auto Mode
+**Why:** capacity follows the work, so an idle cluster runs the system node and only what tenants'
+long-running services need (for demo-eks-data-pipelines, Airflow's scheduler and web server: one
+small spot node). Running Karpenter directly (its IAM, interruption queue and version upgrades) is the operational work Auto Mode
 hides, and it avoids Auto Mode's per-instance fee, which AWS charges on top of EC2 regardless
 of spot discounts.
 
@@ -165,7 +165,7 @@ nodes. Security groups apply to whole nodes, which every tenant shares, so they 
 
 **Trade-off:** the VPC CNI learns a new pod's address a few seconds after the pod starts, and
 drops what that pod sends before then wherever a policy names it by selector. Short-lived pods
-shouldn't be the ones reporting their own metrics; data-pipelines has its long-lived Airflow
+shouldn't be the ones reporting their own metrics; demo-eks-data-pipelines has its long-lived Airflow
 worker send them instead.
 
 ## Monitoring the platform provides, tenants fill
