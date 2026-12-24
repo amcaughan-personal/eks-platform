@@ -8,7 +8,7 @@ What a team gets from this platform, and what it brings. A team joins with one f
 | | What | Where it comes from |
 | --- | --- | --- |
 | Namespace | `<name>`, created for the team. Argo CD deploys the team's repo, folder `path` (default `k8s/`, plain manifests or a Helm chart), into it and nowhere else | `gitops/tenant` |
-| Budget | A ResourceQuota (`quota`; default 4 CPU, 16 GiB, 40 pods) and default requests and limits for containers that set none. No pods at the system priorities | `gitops/tenant` |
+| Budget | A ResourceQuota (`quota`; default 4 CPU, 16 GiB, 40 pods) and default requests and limits for containers that set none. No pods at the system priorities, and no load balancers | `gitops/tenant` |
 | What it may deploy | Namespaced resources only, from its own repo; not its own ResourceQuota or LimitRange. A change that breaks this is refused whole | the tenant's Argo CD project |
 | Network | Only pods in the namespace may connect to its pods. Two exceptions: the CloudNativePG operator, on port 8000, and Prometheus, to scrape. Outbound traffic is open | `gitops/tenant` |
 | Where it runs | ConfigMap `aws` with `AWS_ACCOUNT_ID` and `AWS_REGION`, for pods to read with `envFrom` (e.g. to build ECR image URLs and bucket names; the account ID never goes in git) | `gitops/root`, set by Terraform or `local-cluster.sh` |

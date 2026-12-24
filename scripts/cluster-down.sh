@@ -109,6 +109,7 @@ leftovers() {
   check "launch templates" "$(aws ec2 describe-launch-templates --filters "Name=tag:karpenter.k8s.aws/cluster,Values=$cluster" --query 'length(LaunchTemplates)')"
   check "security groups" "$(aws ec2 describe-security-groups --filters "Name=tag:Cluster,Values=$cluster" --query 'length(SecurityGroups)')"
   check "network interfaces" "$(aws ec2 describe-network-interfaces --filters "Name=tag:cluster.k8s.amazonaws.com/name,Values=$cluster" --query 'length(NetworkInterfaces)')"
+  check "classic load balancers" "$(aws elb describe-load-balancers --query 'length(LoadBalancerDescriptions)')"
   check "load balancers" "$(aws elbv2 describe-load-balancers --query 'length(LoadBalancers)' 2>/dev/null || echo 0)"
   check "instance profiles made by Karpenter" "$(aws iam list-instance-profiles --query "length(InstanceProfiles[?starts_with(InstanceProfileName, '${cluster}_')])")"
   return "$found"
