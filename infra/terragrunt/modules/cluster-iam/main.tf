@@ -15,15 +15,3 @@ module "cluster" {
 
   name = "${var.name}-${each.key}"
 }
-
-# The roles AWS's own services act through here. An account gets each one the first time it's
-# needed, but only if whoever triggers that may create roles; cluster-up's CI role may not.
-resource "aws_iam_service_linked_role" "this" {
-  for_each = toset([
-    "eks.amazonaws.com",
-    "eks-nodegroup.amazonaws.com",
-    "spot.amazonaws.com", # Karpenter's spot nodes
-  ])
-
-  aws_service_name = each.key
-}
