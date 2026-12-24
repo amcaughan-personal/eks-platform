@@ -38,7 +38,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ secrets.LIFECYCLE_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-ci-cluster-lifecycle-eks-platform
           aws-region: us-east-2
           role-session-name: gha-cluster-up-${{ github.run_id }}-${{ github.run_attempt }}
           mask-aws-account-id: true
