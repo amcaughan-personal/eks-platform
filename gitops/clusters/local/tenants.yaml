@@ -1,4 +1,4 @@
 # Which tenants run on the local kind cluster (see clusters/main/tenants.yaml). Switch one on in
 # your branch to work on it.
-- name: data-pipelines
+- name: demo-eks-data-pipelines
   enabled: false

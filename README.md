@@ -3,8 +3,8 @@
 A shared EKS cluster for a small data team, built the way a platform team would run it:
 Terraform creates the cluster, Argo CD installs everything else from git, and Karpenter
 adds and removes nodes as work arrives. The first tenant is
-[data-pipelines](https://github.com/amcaughan-personal/data-pipelines), which runs its own
-Airflow here.
+[demo-eks-data-pipelines](https://github.com/amcaughan-personal/demo-eks-data-pipelines), which
+runs its own Airflow here.
 
 Why it's built this way, and what each choice gives up: [design decisions](docs/design-decisions.md).
 
@@ -89,7 +89,7 @@ synced and healthy.
 Which tenants run is set in [`gitops/clusters/main/tenants.yaml`](gitops/clusters/main/tenants.yaml):
 
 ```yaml
-- name: data-pipelines
+- name: demo-eks-data-pipelines
   enabled: false
 ```
 
