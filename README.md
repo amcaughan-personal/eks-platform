@@ -83,8 +83,8 @@ From GitHub: run the **cluster-up** workflow (Actions tab). It waits for approva
 environment's variable `KEEP_CLUSTER_UP` is `true`. Each runs in its own environment
 (`cluster-up`, `cluster-down`) and signs in to AWS as the `cluster-lifecycle` role from
 personal-infra, which can manage this cluster's resources and nothing else. Both log only
-summary lines (this repo is public). cluster-up finishes once Argo CD's applications are
-synced and healthy.
+summary lines (this repo is public). cluster-up finishes once the platform's own Argo CD
+applications are synced and healthy; it lists tenants' without waiting for them.
 
 Which tenants run is set in [`gitops/clusters/main/tenants.yaml`](gitops/clusters/main/tenants.yaml):
 

@@ -12,6 +12,9 @@ log="$(mktemp)"
 if terragrunt apply -auto-approve -no-color --non-interactive \
     --working-dir "infra/terragrunt/live/$stack" > "$log" 2>&1; then
   grep -oE 'Apply complete.*' "$log"
+  # The tenants stack's warning about missing roles, which Terraform wraps over several lines.
+  missing="$(sed -E 's/^.*terraform: ?//' "$log" | sed -n '/^Not linked/,/^ *$/p' | tr '\n' ' ')"
+  if [ -n "$missing" ]; then echo "::warning::$missing"; fi
 else
   scripts/terraform-errors.sh "$log"
   exit 1

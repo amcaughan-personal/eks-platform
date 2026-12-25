@@ -68,9 +68,9 @@ by the platform, not through EKS Auto Mode.
 
 **Why:** capacity follows the work, so an idle cluster runs the system node and only what tenants'
 long-running services need (for demo-eks-data-pipelines, Airflow's scheduler and web server: one
-small spot node). Running Karpenter directly (its IAM, interruption queue and version upgrades) is the operational work Auto Mode
-hides, and it avoids Auto Mode's per-instance fee, which AWS charges on top of EC2 regardless
-of spot discounts.
+small spot node). Running Karpenter directly (its IAM, interruption queue and version upgrades)
+is the operational work Auto Mode hides, and it avoids Auto Mode's per-instance fee, which AWS
+charges on top of EC2 regardless of spot discounts.
 
 **Trade-off:** more to maintain. A team optimising for low upkeep should choose Auto Mode and
 accept the fee.
@@ -145,6 +145,10 @@ refuses a team whose pod roles aren't named after it, so a team can only get its
 Whether a team runs is a separate switch, in each cluster's `tenants.yaml`. The folder says what a
 team may run, not that it runs now, so bringing a cluster up for one team doesn't start the
 others, and a team can be paused without losing its setup.
+
+Teams depend on the platform, never the other way round. The cluster comes up, reports healthy
+and goes down whatever state a team's repo, IAM roles or workloads are in: a missing role is
+only a warning, and cluster-up lists the teams' apps without waiting for them.
 
 **Trade-off:** namespaces are a policy boundary, not hardware: teams share nodes and the
 Kubernetes version. Nothing checks what a pod asks for, so a team could tolerate the system

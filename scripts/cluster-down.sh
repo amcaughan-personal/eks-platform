@@ -96,6 +96,10 @@ sweep() {
   for id in $ids; do echo "  deleting launch template $id"; aws ec2 delete-launch-template --launch-template-id "$id" >/dev/null || true; done
 }
 
+# Load balancers aren't tagged as the cluster's, so look in the platform's VPC (shared/network):
+# the account has other projects' too.
+vpc="$(aws ec2 describe-vpcs --filters "Name=tag:Name,Values=eks-platform" --query 'Vpcs[0].VpcId' --output text)"
+
 leftovers() {
   local found=0
   check() {
@@ -109,8 +113,8 @@ leftovers() {
   check "launch templates" "$(aws ec2 describe-launch-templates --filters "Name=tag:karpenter.k8s.aws/cluster,Values=$cluster" --query 'length(LaunchTemplates)')"
   check "security groups" "$(aws ec2 describe-security-groups --filters "Name=tag:Cluster,Values=$cluster" --query 'length(SecurityGroups)')"
   check "network interfaces" "$(aws ec2 describe-network-interfaces --filters "Name=tag:cluster.k8s.amazonaws.com/name,Values=$cluster" --query 'length(NetworkInterfaces)')"
-  check "classic load balancers" "$(aws elb describe-load-balancers --query 'length(LoadBalancerDescriptions)')"
-  check "load balancers" "$(aws elbv2 describe-load-balancers --query 'length(LoadBalancers)' 2>/dev/null || echo 0)"
+  check "classic load balancers" "$(aws elb describe-load-balancers --query "length(LoadBalancerDescriptions[?VPCId=='$vpc'])")"
+  check "load balancers" "$(aws elbv2 describe-load-balancers --query "length(LoadBalancers[?VpcId=='$vpc'])")"
   check "instance profiles made by Karpenter" "$(aws iam list-instance-profiles --query "length(InstanceProfiles[?starts_with(InstanceProfileName, '${cluster}_')])")"
   return "$found"
 }

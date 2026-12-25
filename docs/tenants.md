@@ -22,7 +22,8 @@ What a team gets from this platform, and what it brings. A team joins with one f
 - **A repo** with the folder Argo CD deploys. Anything in it is the team's to change, by merging there.
 - **Its IAM roles**, created by its own CI and named `<name>-pod-<anything>`. Each trusts only
   `pods.eks.amazonaws.com` with its own namespace and service account, and carries the repo's
-  permissions boundary (personal-infra). The tenants stack refuses roles not named after the team.
+  permissions boundary (personal-infra). The tenants stack refuses roles not named after the team,
+  and skips one that doesn't exist, with a warning: the cluster comes up without it.
 - **Its images**, in its own registries. Nodes can pull from ECR in the cluster's account.
 - **Containers that fit the budget**: requests and limits set, or the defaults taken.
 - **Nothing durable in the cluster.** Clusters are disposable: taking one down doesn't wait
@@ -37,8 +38,8 @@ What a team gets from this platform, and what it brings. A team joins with one f
 2. A pull request here adds `gitops/tenants/<name>/values.yaml`: `repo`, and if needed `path`,
    `quota`, `defaults` and `podRoles`. It holds only that contract, nothing about the team's
    workloads. The same pull request adds the team to `gitops/clusters/<cluster>/tenants.yaml`.
-3. Merged with `enabled: true`, Argo CD creates the namespace and deploys the team's folder. On EKS, the next
-   cluster-up links the pod roles.
+3. Merged with `enabled: true`, Argo CD creates the namespace and deploys the team's folder. On
+   EKS, the next cluster-up links the pod roles (it's safe to run on a cluster that's already up).
 
 Setting `enabled: false` later stops the team: Argo CD deletes its namespace and everything in
 it, and keeps the folder and pod roles for when it's switched on again. An install still in

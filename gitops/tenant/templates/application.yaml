@@ -8,6 +8,8 @@ kind: Application
 metadata:
   name: {{ .Values.name }}
   namespace: argocd
+  labels:
+    eks-platform/tenant: {{ .Values.name }} # cluster-up waits only for apps without it
   annotations:
     argocd.argoproj.io/sync-wave: "1"
   finalizers:

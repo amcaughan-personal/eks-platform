@@ -24,6 +24,8 @@ spec:
     metadata:
       name: "tenant-{{ .name }}"
       namespace: argocd
+      labels:
+        eks-platform/tenant: "{{ .name }}" # cluster-up waits only for apps without it
       finalizers:
         - resources-finalizer.argocd.argoproj.io/foreground
     spec:
